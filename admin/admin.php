@@ -439,7 +439,7 @@ To: ' . \esc_html( \get_bloginfo( 'name' ) ) . ' &lt;' . \esc_html( $this->optio
 	 *
 	 * @param string[] $input Input with unvalidated options.
 	 *
-	 * @return string[]
+	 * @return array<string, string|int|bool>
 	 */
 	public function options_validate( array $input ): array {
 		$defaults = Hacks::get_defaults();
@@ -451,9 +451,6 @@ To: ' . \esc_html( \get_bloginfo( 'name' ) ) . ' &lt;' . \esc_html( $this->optio
 				case 'redirect_page':
 				case 'comment_policy_page':
 					$input[ $key ] = (int) $value;
-					break;
-				case 'version':
-					$input[ $key ] = \EMILIA_COMMENT_HACKS_VERSION;
 					break;
 				case 'comment_policy':
 				case 'clean_emails':
@@ -488,7 +485,11 @@ To: ' . \esc_html( \get_bloginfo( 'name' ) ) . ' &lt;' . \esc_html( $this->optio
 			$input['mincomlength'] = 15;
 		}
 
-		return $input;
+		// The form omits unchecked boxes and the version used to detect upgrades.
+		$input['version']      = \EMILIA_COMMENT_HACKS_VERSION;
+		$input['clean_emails'] = $input['clean_emails'] ?? false;
+
+		return $input + $defaults;
 	}
 
 	/**
